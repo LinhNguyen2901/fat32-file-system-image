@@ -138,7 +138,7 @@ void parse_tokens(tokenlist* tokens) {
         write_cmd(fp, &navigation, tokens->items[1], tokens->items[2]);
     }
     else if (strcmp(cmd, "mv") == 0) {
-
+        mv_cmd(fp, &navigation, tokens->items[1], tokens->items[2]);
     }
     else if (strcmp(cmd, "rm") == 0) {
         rm_cmd(fp, &navigation, tokens->items[1]);
