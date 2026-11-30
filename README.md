@@ -3,38 +3,38 @@
 [Description]
 
 ## Group Members
-- **John Doe**: jd19@fsu.edu
-- **Jane Smith**: js19@fsu.edu
-- **Alex Brown**: ab19@fsu.edu
+- **Jenny Jiang**: jjj24d@fsu.edu
+- **Sid Nguyen**: hn24c@fsu.edu
+- **Linh Nguyen**: LTN23@fsu.edu
 ## Division of Labor
 
 ### Part 1: Mounting the Image
 - **Responsibilities**: [Description]
-- **Assigned to**: John Doe
+- **Assigned to**: Sid Nguyen
 
 ### Part 2: Navigation
 - **Responsibilities**: [Description]
-- **Assigned to**: Jane Smith
+- **Assigned to**: Linh Nguyen
 
 ### Part 3: Create
 - **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown
+- **Assigned to**: Linh Nguyen
 
 ### Part 4: Read
 - **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown, Jane Smith
+- **Assigned to**: Sid Nguyen
 
 ### Part 5: Update
 - **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown, Jane Smith
+- **Assigned to**: Jenny Jiang
 
 ### Part 6: Delete
 - **Responsibilities**: [Description]
-- **Assigned to**: Jane Smith
+- **Assigned to**: Jenny Jiang
 
 ### Extra Credit
-- **Responsibilities**: [Description]
-- **Assigned to**: Alex Brown
+- **Responsibilities**: N/A
+- **Assigned to**: N/A
 
 ## File Listing
 ```
@@ -42,11 +42,20 @@ filesys/
 │
 ├── src/
 │ ├── lexer.c
-│ └── ...
+| ├── fat_utils.c
+| ├── info.c
+| ├── naviagtion.c
+| ├── create.c
+| ├── read,c
+| ├── update.c
+| ├── delete.c
+│ └── filesys.c
 │
 ├── include/
-│ └── lexer.h
-│ └── ...
+│ ├── lexer.h
+| ├── fat_utils.h
+| ├── filesys.h
+│ └── navigation.h
 │
 ├── README.md
 └── Makefile
@@ -62,12 +71,12 @@ For a C/C++ example:
 ```bash
 make
 ```
-This will build the executable in ...
+This will build the executable in bin/filesys
 ### Execution
 ```bash
-make run
+./filesys [FAT32 ISO]
 ```
-This will run the program ...
+This will run the program filesys
 
 ## Bugs
 - **Bug 1**: This is bug 1.
@@ -75,9 +84,7 @@ This will run the program ...
 - **Bug 3**: This is bug 3.
 
 ## Extra Credit
-- **Extra Credit 1**: [Extra Credit Option]
-- **Extra Credit 2**: [Extra Credit Option]
-- **Extra Credit 3**: [Extra Credit Option]
+N/A
 
 ## Considerations
 [Description]
