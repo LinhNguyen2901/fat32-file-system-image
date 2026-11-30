@@ -23,8 +23,8 @@ void read_cmd(FILE *fp, Navigation *nav, const char *filename, int size);
 void write_cmd(FILE *fp, const char *filename, const char *data);
 void mv_cmd(FILE *fp, const char *src, const char *dest);
 
-void rm_cmd(FILE *fp, const char *filename);
-void rmdir_cmd(FILE *fp, const char *dirname);
+void rm_cmd(FILE *fp, Navigation *nav, const char *filename);
+void rmdir_cmd(FILE *fp, Navigation *nav, const char *dirname);
 
 #endif // FILESYS_H
 

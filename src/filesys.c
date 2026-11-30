@@ -141,9 +141,9 @@ void parse_tokens(tokenlist* tokens) {
 
     }
     else if (strcmp(cmd, "rm") == 0) {
-
+        rm_cmd(fp, &navigation, tokens->items[1]);
     }
     else if (strcmp(cmd, "rmdir") == 0) {
-
+        rmdir_cmd(fp, &navigation, tokens->items[1]);
     }
 }
