@@ -95,7 +95,7 @@ void parse_tokens(tokenlist* tokens) {
         printf("%s: missing arguments\n", cmd);
         return;
     }
-    else if (expected_args != 0 && tokens->size-1 > expected_args) {
+    else if (tokens->size-1 > expected_args) {
         printf("%s: too many arguments\n", cmd);
         return;
     }
