@@ -32,6 +32,9 @@ static int dir_is_empty(FILE *fp, const Navigation *nav, uint32_t dir_cluster) {
         }
 
         uint32_t next = get_fat_entry(fp, nav, cluster);
+        if (next == FAT_READ_ERROR) {
+            return -1;
+        }
         if (next >= FAT_EOC_MIN) {
             return 1;
         }

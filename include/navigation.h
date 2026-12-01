@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdint.h>
 
+#define FAT_READ_ERROR UINT32_MAX
 #define COLS_PER_ROW 4
 #define CLR_RESET "\033[0m"
 #define CLR_DIR "\033[1;34m"

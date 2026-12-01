@@ -141,12 +141,12 @@ void read_cmd(FILE *fp, Navigation *nav, const char *filename, int size) {
     }
     unsigned char existing[32];
     char entry_name[13];
-    if (!resolve_read_entry(fp, nav, "lseek", filename, existing, entry_name)) {
+    if (!resolve_read_entry(fp, nav, "read", filename, existing, entry_name)) {
         return;
     }
     int index = get_open_file_index(nav, entry_name);
     if (index < 0) {
-        printf("lseek: %s isn't open\n", filename);
+        printf("read: %s isn't open\n", filename);
         return;
     }
 
@@ -189,6 +189,11 @@ void read_cmd(FILE *fp, Navigation *nav, const char *filename, int size) {
         offset = 0;
         if (bytes_left > 0) {
             uint32_t next_cluster = get_fat_entry(fp, nav, cluster);
+            if (next_cluster == FAT_READ_ERROR) {
+                printf("\nread: error reading FAT\n");
+                free(buffer);
+                return;
+            }
             if (next_cluster >= 0x0FFFFFF8) {
                 printf("\n");
                 free(buffer);

@@ -8,7 +8,11 @@
 static int find_free_cluster(FILE *fp, const Navigation *nav,
                              uint32_t *free_cluster) {
     for (uint32_t cluster = 2; cluster < nav->data_clusters + 2; cluster++) {
-        if (get_fat_entry(fp, nav, cluster) == 0) {
+        uint32_t entry = get_fat_entry(fp, nav, cluster);
+        if (entry == FAT_READ_ERROR) {
+            return -1;
+        }
+        if (entry == 0) {
             *free_cluster = cluster;
             return 1;
         }
@@ -46,7 +50,12 @@ void mkdir_cmd(FILE *fp, Navigation *nav, const char *dirname) {
         printf("mkdir: error reading directory\n");
         return;
     }
-    if (!find_free_cluster(fp, nav, &new_cluster)) {
+    int free_cluster = find_free_cluster(fp, nav, &new_cluster);
+    if (free_cluster < 0) {
+        printf("mkdir: error reading FAT\n");
+        return;
+    }
+    if (free_cluster == 0) {
         printf("mkdir: no free clusters\n");
         return;
     }
