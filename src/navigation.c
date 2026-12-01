@@ -11,7 +11,7 @@ uint32_t get_fat_entry(FILE *fp, const Navigation *nav, uint32_t cluster) {
 
     if (fseek(fp, offset, SEEK_SET) != 0 ||
         fread(entry, 1, sizeof(entry), fp) != sizeof(entry)) {
-        return 0;
+        return FAT_READ_ERROR;
     }
 
     return ((uint32_t)entry[0] |
@@ -125,6 +125,9 @@ int find_entry(FILE *fp, const Navigation *nav, const char *name,
         }
 
         uint32_t next_cluster = get_fat_entry(fp, nav, cluster);
+        if (next_cluster == FAT_READ_ERROR) {
+            return -1;
+        }
         if (next_cluster >= 0x0FFFFFF8) {
             return 0;
         }
@@ -240,6 +243,10 @@ void ls_cmd(FILE *fp, const Navigation *nav) {
         }
 
         uint32_t next_cluster = get_fat_entry(fp, nav, cluster);
+        if (next_cluster == FAT_READ_ERROR) {
+            printf("ls: error reading FAT\n");
+            return;
+        }
         if (next_cluster >= 0x0FFFFFF8) {
             if (col % COLS_PER_ROW != 0) printf("\n");
             return;

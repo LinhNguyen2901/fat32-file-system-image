@@ -46,6 +46,9 @@ int find_entry_in_dir(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
         }
 
         uint32_t next_cluster = get_fat_entry(fp, nav, cluster);
+        if (next_cluster == FAT_READ_ERROR) {
+            return -1;
+        }
         if (next_cluster >= FAT_EOC_MIN) {
             return 0;
         }
@@ -85,7 +88,11 @@ int set_fat_entry(FILE *fp, const Navigation *nav, uint32_t cluster,
 
 int allocate_cluster(FILE *fp, const Navigation *nav, uint32_t *cluster) {
     for (uint32_t c = 2; c < nav->data_clusters + 2; c++) {
-        if (get_fat_entry(fp, nav, c) != 0) {
+        uint32_t entry = get_fat_entry(fp, nav, c);
+        if (entry == FAT_READ_ERROR) {
+            return 0;
+        }
+        if (entry != 0) {
             continue;
         }
 
@@ -109,7 +116,11 @@ uint32_t count_free_clusters(FILE *fp, const Navigation *nav, uint32_t limit) {
     uint32_t count = 0;
 
     for (uint32_t c = 2; c < nav->data_clusters + 2 && count < limit; c++) {
-        if (get_fat_entry(fp, nav, c) == 0) {
+        uint32_t entry = get_fat_entry(fp, nav, c);
+        if (entry == FAT_READ_ERROR) {
+            return 0;
+        }
+        if (entry == 0) {
             count++;
         }
     }
@@ -118,6 +129,9 @@ uint32_t count_free_clusters(FILE *fp, const Navigation *nav, uint32_t limit) {
 
 uint32_t next_or_extend(FILE *fp, const Navigation *nav, uint32_t cluster) {
     uint32_t next = get_fat_entry(fp, nav, cluster);
+    if (next == FAT_READ_ERROR) {
+        return 0;
+    }
 
     if (next >= FAT_EOC_MIN) {
         if (!allocate_cluster(fp, nav, &next) ||
@@ -138,6 +152,9 @@ int free_cluster_chain(FILE *fp, const Navigation *nav, uint32_t first) {
             return 1;
         }
         uint32_t next = get_fat_entry(fp, nav, cluster);
+        if (next == FAT_READ_ERROR) {
+            return 0;
+        }
         if (!set_fat_entry(fp, nav, cluster, 0)) {
             return 0;
         }
