@@ -13,7 +13,7 @@ static int can_read_mode(const char *mode) {
            strcmp(mode, "-rw") == 0 ||
            strcmp(mode, "-wr") == 0;
 }
-static int resolve_entry(FILE *fp, const Navigation *nav, const char *cmd, const char *filename, unsigned char entry[32], char short_name[13]) {
+static int resolve_read_entry(FILE *fp, const Navigation *nav, const char *cmd, const char *filename, unsigned char entry[32], char short_name[13]) {
     int found = find_entry(fp, nav, filename, entry);
     if (found < 0) {
         printf("%s: error reading directory\n", cmd);
@@ -47,7 +47,7 @@ void open_cmd(FILE *fp, Navigation *nav, const char *filename, const char *flags
     }
     unsigned char existing[32];
     char entry_name[13];
-    if (!resolve_entry(fp, nav, "open", filename, existing, entry_name)) {
+    if (!resolve_read_entry(fp, nav, "open", filename, existing, entry_name)) {
         return;
     }
     if (get_open_file_index(nav, entry_name) >= 0) {
@@ -77,7 +77,7 @@ void open_cmd(FILE *fp, Navigation *nav, const char *filename, const char *flags
 void close_cmd(FILE *fp, Navigation *nav, const char *filename) {
     unsigned char existing[32];
     char entry_name[13];
-    if (!resolve_entry(fp, nav, "close", filename, existing, entry_name)) {
+    if (!resolve_read_entry(fp, nav, "close", filename, existing, entry_name)) {
         return;
     }
 
@@ -118,7 +118,7 @@ void lsof_cmd(Navigation *nav) {
 void lseek_cmd(FILE *fp, Navigation *nav, const char *filename, int offset) {
     unsigned char existing[32];
     char entry_name[13];
-    if (!resolve_entry(fp, nav, "lseek", filename, existing, entry_name)) {
+    if (!resolve_read_entry(fp, nav, "lseek", filename, existing, entry_name)) {
         return;
     }
     int index = get_open_file_index(nav, entry_name);
@@ -141,7 +141,7 @@ void read_cmd(FILE *fp, Navigation *nav, const char *filename, int size) {
     }
     unsigned char existing[32];
     char entry_name[13];
-    if (!resolve_entry(fp, nav, "lseek", filename, existing, entry_name)) {
+    if (!resolve_read_entry(fp, nav, "lseek", filename, existing, entry_name)) {
         return;
     }
     int index = get_open_file_index(nav, entry_name);

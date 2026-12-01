@@ -9,21 +9,6 @@ static int can_write_mode(const char *mode) {
            strcmp(mode, "-wr") == 0;
 }
 
-/* Same rules as creat/mkdir: 1-8 characters, no spaces or FAT-reserved symbols. */
-static int valid_short_name(const char *name) {
-    size_t length = strlen(name);
-
-    if (length == 0 || length > 8) {
-        return 0;
-    }
-    for (size_t i = 0; i < length; i++) {
-        if (name[i] <= ' ' || strchr("\"*+,./:;<=>?[\\]|", name[i]) != NULL) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
 /* Number of clusters needed to hold SIZE bytes. */
 static uint32_t clusters_for(const Navigation *nav, uint64_t size) {
     return (uint32_t)((size + nav->cluster_size - 1) / nav->cluster_size);
@@ -131,7 +116,7 @@ void write_cmd(FILE *fp, Navigation *nav, const char *filename, const char *data
             printf("write: no free clusters\n");
             return;
         }
-        store_entry_cluster(entry, first_cluster);
+        set_entry_cluster(entry, first_cluster);
         file->first_cluster = first_cluster;
     }
 
@@ -187,7 +172,7 @@ static int update_parent_link(FILE *fp, const Navigation *nav,
         return 1;
     }
     /* FAT32 stores 0 in ".." when the parent is the root directory. */
-    store_entry_cluster(dotdot, new_parent == nav->root_cluster ? 0 : new_parent);
+    set_entry_cluster(dotdot, new_parent == nav->root_cluster ? 0 : new_parent);
     return write_dir_entry(fp, offset, dotdot);
 }
 
@@ -209,10 +194,16 @@ static void move_entry(FILE *fp, const Navigation *nav, unsigned char entry[32],
         printf("mv: %s already exists in the target directory\n", src_name);
         return;
     }
-    if (!find_free_slot(fp, nav, target_cluster, &slot_offset)) {
-        printf("mv: no room in the target directory\n");
+    int available = find_free_entry(fp, nav, target_cluster, &slot_offset);
+    if (available == 0) {
+        printf("mv: current directory is full\n");
         return;
     }
+    if (available < 0) {
+        printf("mv: error reading directory\n");
+        return;
+    }
+
 
     if (!write_dir_entry(fp, slot_offset, entry) ||
         !delete_dir_entry(fp, nav, src_offset)) {

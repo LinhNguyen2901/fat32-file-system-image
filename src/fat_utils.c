@@ -2,6 +2,20 @@
 #include <string.h>
 #include "fat_utils.h"
 
+int valid_short_name(const char *name) {
+    size_t length = strlen(name);
+
+    if (length == 0 || length > 8) {
+        return 0;
+    }
+    for (size_t i = 0; i < length; i++) {
+        if (name[i] <= ' ' || strchr("\"*+,./:;<=>?[\\]|", name[i]) != NULL) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 /* Byte position of the first byte of CLUSTER in the image. */
 static long cluster_offset(const Navigation *nav, uint32_t cluster) {
     return (long)cluster_to_sector(nav, cluster) * nav->bytes_per_sector;
@@ -149,20 +163,20 @@ int free_cluster_chain(FILE *fp, const Navigation *nav, uint32_t first) {
     return 0;
 }
 
-int find_free_slot(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
+int find_free_entry(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
                    long *slot_offset) {
     uint32_t cluster = dir_cluster;
 
     for (uint32_t count = 0; count < nav->data_clusters; count++) {
         long offset = cluster_offset(nav, cluster);
         if (fseek(fp, offset, SEEK_SET) != 0) {
-            return 0;
+            return -1;
         }
 
         for (size_t i = 0; i < nav->cluster_size / 32; i++) {
             unsigned char entry[32];
             if (fread(entry, 1, sizeof(entry), fp) != sizeof(entry)) {
-                return 0;
+                return -1;
             }
             if (entry[0] == 0 || entry[0] == ENTRY_DELETED) {
                 *slot_offset = offset + (long)(i * 32);
@@ -176,7 +190,7 @@ int find_free_slot(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
             return 0;
         }
     }
-    return 0;
+    return -1;
 }
 
 int erase_long_name(FILE *fp, const Navigation *nav, long entry_offset) {
@@ -226,7 +240,7 @@ uint32_t entry_dir_cluster(const Navigation *nav, unsigned char entry[32]) {
     return cluster == 0 ? nav->root_cluster : cluster;
 }
 
-void store_entry_cluster(unsigned char entry[32], uint32_t cluster) {
+void set_entry_cluster(unsigned char entry[32], uint32_t cluster) {
     entry[20] = (unsigned char)(cluster >> 16);
     entry[21] = (unsigned char)(cluster >> 24);
     entry[26] = (unsigned char)cluster;

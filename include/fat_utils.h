@@ -11,6 +11,9 @@
 #define ATTR_LONG_NAME 0x0F
 #define ENTRY_DELETED 0xE5
 
+/* 1-8 characters, no spaces or FAT-reserved symbols. */
+int valid_short_name(const char *name);
+
 /* Looks up NAME in the directory starting at DIR_CLUSTER.
  * Copies the 32-byte entry into RESULT and its byte position in the image
  * into ENTRY_OFFSET. Returns 1 if found, 0 if missing, -1 on read error. */
@@ -35,8 +38,8 @@ uint32_t next_or_extend(FILE *fp, const Navigation *nav, uint32_t cluster);
 /* Marks every cluster in the chain starting at FIRST as free. */
 int free_cluster_chain(FILE *fp, const Navigation *nav, uint32_t first);
 
-/* Finds an unused 32-byte slot in a directory, growing it if it is full. */
-int find_free_slot(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
+/* Finds an unused 32-byte entry in a directory, growing it if it is full. */
+int find_free_entry(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
                    long *slot_offset);
 
 /* Marks long-name entries directly before ENTRY_OFFSET as deleted. */
@@ -53,7 +56,7 @@ int write_dir_entry(FILE *fp, long entry_offset, const unsigned char entry[32]);
 uint32_t entry_dir_cluster(const Navigation *nav, unsigned char entry[32]);
 
 /* Stores CLUSTER in the high/low cluster fields of ENTRY. */
-void store_entry_cluster(unsigned char entry[32], uint32_t cluster);
+void set_entry_cluster(unsigned char entry[32], uint32_t cluster);
 
 /* Returns the index of the open file SHORT_NAME in DIR_CLUSTER, or -1. */
 int find_open_file(const Navigation *nav, uint32_t dir_cluster,
