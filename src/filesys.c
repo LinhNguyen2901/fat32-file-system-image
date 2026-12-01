@@ -36,9 +36,9 @@ int main(int argc, char * argv[]) {
     const char *image_name = image_basename(argv[1]);
     while (!exiting) {
         if (strcmp(navigation.current_path, "/") == 0) {
-            printf(CLR_EXEC"%s" CLR_RESET":" CLR_DIR"/" CLR_RESET"> ", image_name);
+            printf(CLR_EXEC"%s" CLR_RESET"/" CLR_DIR"/" CLR_RESET"> ", image_name);
         } else {
-            printf(CLR_EXEC"%s" CLR_RESET":" CLR_DIR"%s/" CLR_RESET"> ", image_name, navigation.current_path);
+            printf(CLR_EXEC"%s" CLR_RESET"/" CLR_DIR"%s/" CLR_RESET"> ", image_name, navigation.current_path);
         }
 
         char *input = get_input();
@@ -95,7 +95,7 @@ void parse_tokens(tokenlist* tokens) {
         printf("%s: missing arguments\n", cmd);
         return;
     }
-    else if (expected_args != 0 && tokens->size-1 > expected_args) {
+    else if (tokens->size-1 > expected_args) {
         printf("%s: too many arguments\n", cmd);
         return;
     }
@@ -129,10 +129,20 @@ void parse_tokens(tokenlist* tokens) {
         lsof_cmd(&navigation);
     }
     else if (strcmp(cmd, "lseek") == 0) {
-        lseek_cmd(fp, &navigation, tokens->items[1], atoi(tokens->items[2]));
+        char *end;
+        int offset = strtol(tokens->items[2], &end, 10);
+        if (*end != '\0') 
+            printf("lseek: expected numerical value at %s\n", tokens->items[2]);
+        else 
+            lseek_cmd(fp, &navigation, tokens->items[1], offset);
     }
     else if (strcmp(cmd, "read") == 0) {
-        read_cmd(fp, &navigation, tokens->items[1], atoi(tokens->items[2]));
+        char *end;
+        int offset = strtol(tokens->items[2], &end, 10);
+        if (*end != '\0') 
+            printf("lseek: expected numerical value at %s\n", tokens->items[2]);
+        else 
+            read_cmd(fp, &navigation, tokens->items[1], offset);
     }
     else if (strcmp(cmd, "write") == 0) {
         write_cmd(fp, &navigation, tokens->items[1], tokens->items[2]);
