@@ -233,7 +233,7 @@ uint32_t count_free_clusters(FILE *fp, const Navigation *nav, uint32_t limit) {
 uint32_t next_or_extend(FILE *fp, const Navigation *nav, uint32_t cluster) {
     uint32_t next = get_fat_entry(fp, nav, cluster);
     if (next == FAT_READ_ERROR) {
-        return -1;
+        return 0;
     }
 
     if (next >= FAT_EOC_MIN) {
@@ -292,7 +292,7 @@ int find_free_entry(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
 
         /* Directory is full: next_or_extend adds a zeroed cluster. */
         cluster = next_or_extend(fp, nav, cluster);
-        if (cluster < 1) {
+        if (cluster == 0) {
             return 0;
         }
     }
