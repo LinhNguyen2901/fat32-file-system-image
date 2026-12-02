@@ -1,5 +1,6 @@
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 #include "fat_utils.h"
 
 int valid_short_name(const char *name) {
@@ -16,6 +17,93 @@ int valid_short_name(const char *name) {
     return 1;
 }
 
+uint32_t get_fat_entry(FILE *fp, const Navigation *nav, uint32_t cluster) {
+    unsigned char entry[4];
+    long offset = (long)nav->first_fat_sector * nav->bytes_per_sector +
+                  (long)cluster * 4;
+
+    if (fseek(fp, offset, SEEK_SET) != 0 ||
+        fread(entry, 1, sizeof(entry), fp) != sizeof(entry)) {
+        return FAT_READ_ERROR;
+    }
+
+    return ((uint32_t)entry[0] |
+            (uint32_t)entry[1] << 8 |
+            (uint32_t)entry[2] << 16 |
+            (uint32_t)entry[3] << 24) & 0x0FFFFFFF;
+}
+
+void get_short_name(const unsigned char *entry, char name[13]) {
+    int length = 0;
+
+    for (int i = 0; i < 8 && entry[i] != ' '; i++) {
+        name[length++] = entry[i];
+    }
+    if (entry[8] != ' ') {
+        name[length++] = '.';
+        for (int i = 8; i < 11 && entry[i] != ' '; i++) {
+            name[length++] = entry[i];
+        }
+    }
+
+    name[length] = '\0';
+}
+
+int names_match(const char *first, const char *second) {
+    while (*first != '\0' && *second != '\0') {
+        if (toupper((unsigned char)*first) != toupper((unsigned char)*second)) {
+            return 0;
+        }
+        first++;
+        second++;
+    }
+
+    return *first == *second;
+}
+
+int init_navigation(FILE *fp, Navigation *nav) {
+    unsigned char boot[512];
+
+    if (fseek(fp, 0, SEEK_SET) != 0) {
+        return 0;
+    }
+    if (fread(boot, 1, sizeof(boot), fp) != sizeof(boot)) {
+        return 0;
+    }
+
+    uint16_t reserved_sectors = *(uint16_t *)(boot + 14);
+
+    nav->bytes_per_sector = *(uint16_t *)(boot + 11);
+    nav->sectors_per_cluster = *(uint8_t *)(boot + 13);
+    nav->number_of_fats = *(uint8_t *)(boot + 16);
+    nav->total_sectors = *(uint32_t *)(boot + 32);
+    nav->fat_size_in_sectors = *(uint32_t *)(boot + 36);
+    nav->root_cluster = *(uint32_t *)(boot + 44);
+    nav->cluster_size = (uint64_t)nav->bytes_per_sector * nav->sectors_per_cluster;
+    nav->current_cluster = nav->root_cluster;
+    nav->first_fat_sector = reserved_sectors;
+    nav->first_data_sector =
+        reserved_sectors + nav->number_of_fats * nav->fat_size_in_sectors;
+
+    uint32_t data_sectors =
+        nav->total_sectors - nav->first_data_sector;
+    nav->data_clusters = data_sectors / nav->sectors_per_cluster;
+
+    strcpy(nav->current_path, "/");
+    return 1;
+}
+
+uint32_t entry_to_cluster(unsigned char entry[32]) {
+    return ((uint32_t)entry[20] << 16) |
+        ((uint32_t)entry[21] << 24) |
+        ((uint32_t)entry[27] << 8) | entry[26];
+}
+
+uint32_t cluster_to_sector(const Navigation *nav, uint32_t cluster) {
+    return nav->first_data_sector +
+           (cluster - 2) * nav->sectors_per_cluster;
+}
+
 /* Byte position of the first byte of CLUSTER in the image. */
 static long cluster_offset(const Navigation *nav, uint32_t cluster) {
     return (long)cluster_to_sector(nav, cluster) * nav->bytes_per_sector;
@@ -25,7 +113,7 @@ static int valid_cluster(const Navigation *nav, uint32_t cluster) {
     return cluster >= 2 && cluster < nav->data_clusters + 2;
 }
 
-int find_entry_in_dir(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
+int find_entry(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
                       const char *name, unsigned char result[32],
                       long *entry_offset) {
     uint32_t cluster = dir_cluster;
@@ -54,7 +142,8 @@ int find_entry_in_dir(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
             get_short_name(entry, entry_name);
             if (names_match(entry_name, name)) {
                 memcpy(result, entry, sizeof(entry));
-                *entry_offset = offset + (long)(i * 32);
+                if (entry_offset != NULL)
+                    *entry_offset = offset + (long)(i * 32);
                 return 1;
             }
         }
@@ -87,7 +176,7 @@ int set_fat_entry(FILE *fp, const Navigation *nav, uint32_t cluster,
             fread(raw, 1, sizeof(raw), fp) != sizeof(raw)) {
             return 0;
         }
-        uint32_t stored = (raw[3] & 0xF0u) << 24 | (value & 0x0FFFFFFF);
+        uint32_t stored = (raw[3] & 0xF0u) << 24 | (value & FAT_EOC);
         raw[0] = (unsigned char)stored;
         raw[1] = (unsigned char)(stored >> 8);
         raw[2] = (unsigned char)(stored >> 16);

@@ -36,9 +36,10 @@ int main(int argc, char * argv[]) {
     const char *image_name = image_basename(argv[1]);
     while (!exiting) {
         if (strcmp(navigation.current_path, "/") == 0) {
-            printf(CLR_EXEC"%s" CLR_RESET"/" CLR_DIR"/" CLR_RESET"> ", image_name);
+            printf(CLR_EXEC"%s" CLR_DIR"/" CLR_RESET"> ", image_name);
         } else {
-            printf(CLR_EXEC"%s" CLR_RESET"/" CLR_DIR"%s/" CLR_RESET"> ", image_name, navigation.current_path);
+            printf(CLR_EXEC"%s" CLR_DIR"%s/" CLR_RESET"> ", 
+                image_name, navigation.current_path);
         }
 
         char *input = get_input();
@@ -101,7 +102,7 @@ void parse_tokens(tokenlist* tokens) {
     }
 
     if (strcmp(cmd, "info") == 0) {
-        info(&navigation); 
+        info_cmd(&navigation); 
     }
     else if (strcmp(cmd, "exit") == 0) {
         free(navigation.open_files);

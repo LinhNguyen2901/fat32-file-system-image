@@ -1,6 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
-#include "navigation.h"
+#include "fat_utils.h"
 
 static int is_valid_mode(const char *flags) {
     return strcmp(flags, "-r") == 0 ||
@@ -13,8 +13,9 @@ static int can_read_mode(const char *mode) {
            strcmp(mode, "-rw") == 0 ||
            strcmp(mode, "-wr") == 0;
 }
-static int resolve_read_entry(FILE *fp, const Navigation *nav, const char *cmd, const char *filename, unsigned char entry[32], char short_name[13]) {
-    int found = find_entry(fp, nav, filename, entry);
+static int resolve_read_entry(FILE *fp, const Navigation *nav, const char *cmd, 
+        const char *filename, unsigned char entry[32], char short_name[13]) {
+    int found = find_entry(fp, nav, nav->current_cluster, filename, entry, NULL);
     if (found < 0) {
         printf("%s: error reading directory\n", cmd);
         return 0;
@@ -111,7 +112,8 @@ void lsof_cmd(Navigation *nav) {
     printf("%-6s %-12s %-5s | %10s | %s\n", "index", "filename", "mode", "offset", "path");
     for (int i = 0; i < nav->open_count; i++) {
         OpenFile file = nav->open_files[i];
-        printf(" [%02d]  %-12s %-5s | %10u | %s\n", i, file.filename, file.mode, file.offset, file.path);
+        printf(" [%02d]  %-12s %-5s | %10u | %s\n", 
+            i, file.filename, file.mode, file.offset, file.path);
     }
 }
 
@@ -160,7 +162,8 @@ void read_cmd(FILE *fp, Navigation *nav, const char *filename, int size) {
         return;
     }
     uint32_t cluster = file->first_cluster;
-    uint32_t bytes_left = file->offset + (uint32_t)size > file->size? file->size - file->offset : (uint32_t)size;
+    uint32_t bytes_left = file->offset + (uint32_t)size > file->size? 
+        file->size - file->offset : (uint32_t)size;
     uint32_t offset = file->offset;
     for (; offset >= nav->cluster_size; offset -= nav->cluster_size) {
         cluster = get_fat_entry(fp, nav, cluster);
@@ -176,9 +179,11 @@ void read_cmd(FILE *fp, Navigation *nav, const char *filename, int size) {
         return;
     }
     for (uint32_t count = 0; count < nav->data_clusters && bytes_left > 0; count++) {
-        uint32_t read_size = (bytes_left < nav->cluster_size - offset) ? bytes_left : nav->cluster_size - offset;
+        uint32_t read_size = (bytes_left < nav->cluster_size - offset) ? 
+            bytes_left : nav->cluster_size - offset;
         long disk_offset = (long)cluster_to_sector(nav, cluster) * nav->bytes_per_sector + offset;
-        if (fseek(fp, disk_offset, SEEK_SET) != 0 || fread(buffer, 1, read_size, fp) != read_size) {
+        if (fseek(fp, disk_offset, SEEK_SET) != 0 || 
+            fread(buffer, 1, read_size, fp) != read_size) {
             printf("\nread: read error\n");
             free(buffer);
             return;

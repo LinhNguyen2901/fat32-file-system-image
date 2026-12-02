@@ -60,7 +60,7 @@ void write_cmd(FILE *fp, Navigation *nav, const char *filename, const char *data
     long entry_offset;
     char short_name[13];
 
-    int found = find_entry_in_dir(fp, nav, nav->current_cluster, filename,
+    int found = find_entry(fp, nav, nav->current_cluster, filename,
                                   entry, &entry_offset);
     if (found < 0) {
         printf("write: error reading directory\n");
@@ -184,7 +184,7 @@ static void move_entry(FILE *fp, const Navigation *nav, unsigned char entry[32],
     long existing_offset;
     long slot_offset;
 
-    int clash = find_entry_in_dir(fp, nav, target_cluster, src_name,
+    int clash = find_entry(fp, nav, target_cluster, src_name,
                                   existing, &existing_offset);
     if (clash < 0) {
         printf("mv: error reading target directory\n");
@@ -229,7 +229,7 @@ void mv_cmd(FILE *fp, Navigation *nav, const char *src, const char *dest) {
         return;
     }
 
-    int found = find_entry_in_dir(fp, nav, nav->current_cluster, src,
+    int found = find_entry(fp, nav, nav->current_cluster, src,
                                   entry, &src_offset);
     if (found < 0) {
         printf("mv: error reading directory\n");
@@ -260,7 +260,7 @@ void mv_cmd(FILE *fp, Navigation *nav, const char *src, const char *dest) {
         return;
     }
 
-    found = find_entry_in_dir(fp, nav, nav->current_cluster, dest,
+    found = find_entry(fp, nav, nav->current_cluster, dest,
                               dest_entry, &dest_offset);
     if (found < 0) {
         printf("mv: error reading directory\n");

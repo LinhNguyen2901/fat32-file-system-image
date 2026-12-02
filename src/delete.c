@@ -51,7 +51,7 @@ void rm_cmd(FILE *fp, Navigation *nav, const char *filename) {
     long entry_offset;
     char short_name[13];
 
-    int found = find_entry_in_dir(fp, nav, nav->current_cluster, filename,
+    int found = find_entry(fp, nav, nav->current_cluster, filename,
                                   entry, &entry_offset);
     if (found < 0) {
         printf("rm: error reading directory\n");
@@ -87,7 +87,7 @@ void rmdir_cmd(FILE *fp, Navigation *nav, const char *dirname) {
         return;
     }
 
-    int found = find_entry_in_dir(fp, nav, nav->current_cluster, dirname,
+    int found = find_entry(fp, nav, nav->current_cluster, dirname,
                                   entry, &entry_offset);
     if (found < 0) {
         printf("rmdir: error reading directory\n");

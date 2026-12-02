@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "navigation.h"
 #include "fat_utils.h"
 
 static int find_free_cluster(FILE *fp, const Navigation *nav,
@@ -31,7 +30,7 @@ void mkdir_cmd(FILE *fp, Navigation *nav, const char *dirname) {
         return;
     }
 
-    int found = find_entry(fp, nav, dirname, existing);
+    int found = find_entry(fp, nav, nav->current_cluster, dirname, existing, NULL);
     if (found == 1) {
         printf("mkdir: %s already exists\n", dirname);
         return;
@@ -86,7 +85,7 @@ void mkdir_cmd(FILE *fp, Navigation *nav, const char *dirname) {
         fwrite(cluster_data, 1, cluster_size, fp) == cluster_size &&
         fflush(fp) == 0;
     free(cluster_data);
-    if (!cluster_written || !set_fat_entry(fp, nav, new_cluster, 0x0FFFFFFF)) {
+    if (!cluster_written || !set_fat_entry(fp, nav, new_cluster, FAT_EOC)) {
         printf("mkdir: error writing directory data\n");
         return;
     }
@@ -115,7 +114,7 @@ void creat_cmd(FILE *fp, Navigation *nav, const char *filename) {
         return;
     }
 
-    int found = find_entry(fp, nav, filename, existing);
+    int found = find_entry(fp, nav, nav->current_cluster, filename, existing, NULL);
     if (found == 1) {
         printf("creat: %s already exists\n", filename);
         return;

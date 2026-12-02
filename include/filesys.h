@@ -1,12 +1,12 @@
 #ifndef FILESYS_H
 #define FILESYS_H
 
-#include "navigation.h"
+#include "fat_utils.h"
 
 int get_expected_args(const char *cmd); 
 void parse_tokens(tokenlist* tokens);
 
-void info(Navigation *navigation);
+void info_cmd(Navigation *navigation);
 
 void ls_cmd(FILE *fp, const Navigation *nav);
 void cd_cmd(FILE *fp, Navigation *nav, const char *dirname);
