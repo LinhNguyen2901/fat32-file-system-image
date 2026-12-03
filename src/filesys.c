@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <string.h>
+#include <errno.h>
+#include <limits.h>
 #include "lexer.h"
 #include "filesys.h"
 
@@ -16,6 +18,18 @@ static const char *image_basename(const char *path) {
         }
     }
     return name;
+}
+
+static int parse_int(const char *text, int *value) {
+    char *end;
+    errno = 0;
+    long number = strtol(text, &end, 10);
+    if (end == text || *end != '\0' || errno == ERANGE ||
+        number < INT_MIN || number > INT_MAX) {
+        return 0;
+    }
+    *value = (int)number;
+    return 1;
 }
 
 int main(int argc, char * argv[]) {
@@ -133,20 +147,18 @@ void parse_tokens(tokenlist* tokens) {
         lsof_cmd(&navigation);
     }
     else if (strcmp(cmd, "lseek") == 0) {
-        char *end;
-        int offset = strtol(tokens->items[2], &end, 10);
-        if (*end != '\0') 
-            printf("lseek: expected numerical value at %s\n", tokens->items[2]);
-        else 
+        int offset;
+        if (!parse_int(tokens->items[2], &offset))
+            printf("lseek: invalid or out-of-range integer: %s\n", tokens->items[2]);
+        else
             lseek_cmd(fp, &navigation, tokens->items[1], offset);
     }
     else if (strcmp(cmd, "read") == 0) {
-        char *end;
-        int offset = strtol(tokens->items[2], &end, 10);
-        if (*end != '\0') 
-            printf("read: expected numerical value at %s\n", tokens->items[2]);
-        else 
-            read_cmd(fp, &navigation, tokens->items[1], offset);
+        int size;
+        if (!parse_int(tokens->items[2], &size))
+            printf("read: invalid or out-of-range integer: %s\n", tokens->items[2]);
+        else
+            read_cmd(fp, &navigation, tokens->items[1], size);
     }
     else if (strcmp(cmd, "write") == 0) {
         write_cmd(fp, &navigation, tokens->items[1], tokens->items[2]);
