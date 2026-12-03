@@ -29,7 +29,7 @@ int main(int argc, char * argv[]) {
         return -1;
     }
     if (!init_navigation(fp, &navigation)) {
-        printf("failed to read FAT32 boot sector\n");
+        printf("filesys: invalid or unreadable FAT32 boot sector\n");
         fclose(fp);
         return -1;
     }

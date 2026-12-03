@@ -70,6 +70,9 @@ int init_navigation(FILE *fp, Navigation *nav) {
     if (fread(boot, 1, sizeof(boot), fp) != sizeof(boot)) {
         return 0;
     }
+    if (boot[510] != 0x55 || boot[511] != 0xAA) {
+        return 0;
+    }
 
     uint16_t reserved_sectors = *(uint16_t *)(boot + 14);
 
@@ -79,15 +82,37 @@ int init_navigation(FILE *fp, Navigation *nav) {
     nav->total_sectors = *(uint32_t *)(boot + 32);
     nav->fat_size_in_sectors = *(uint32_t *)(boot + 36);
     nav->root_cluster = *(uint32_t *)(boot + 44);
+
+    if ((nav->bytes_per_sector != 512 && nav->bytes_per_sector != 1024 &&
+         nav->bytes_per_sector != 2048 && nav->bytes_per_sector != 4096) ||
+        nav->sectors_per_cluster == 0 || nav->sectors_per_cluster > 128 ||
+        (nav->sectors_per_cluster & (nav->sectors_per_cluster - 1)) != 0 ||
+        reserved_sectors == 0 || nav->number_of_fats == 0 ||
+        nav->fat_size_in_sectors == 0 || nav->total_sectors == 0 ||
+        nav->root_cluster < 2) {
+        return 0;
+    }
+
+    uint64_t first_data_sector = (uint64_t)reserved_sectors +
+        (uint64_t)nav->number_of_fats * nav->fat_size_in_sectors;
+    if (first_data_sector >= nav->total_sectors) {
+        return 0;
+    }
+    uint64_t data_clusters =
+        (nav->total_sectors - first_data_sector) / nav->sectors_per_cluster;
+    uint64_t fat_entries =
+        (uint64_t)nav->fat_size_in_sectors * nav->bytes_per_sector / 4;
+    if (data_clusters == 0 || data_clusters > UINT32_MAX - 2 ||
+        nav->root_cluster >= data_clusters + 2 ||
+        fat_entries < data_clusters + 2) {
+        return 0;
+    }
+
     nav->cluster_size = (uint64_t)nav->bytes_per_sector * nav->sectors_per_cluster;
     nav->current_cluster = nav->root_cluster;
     nav->first_fat_sector = reserved_sectors;
-    nav->first_data_sector =
-        reserved_sectors + nav->number_of_fats * nav->fat_size_in_sectors;
-
-    uint32_t data_sectors =
-        nav->total_sectors - nav->first_data_sector;
-    nav->data_clusters = data_sectors / nav->sectors_per_cluster;
+    nav->first_data_sector = (uint32_t)first_data_sector;
+    nav->data_clusters = (uint32_t)data_clusters;
 
     strcpy(nav->current_path, "/");
     return 1;
