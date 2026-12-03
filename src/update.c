@@ -246,9 +246,22 @@ void mv_cmd(FILE *fp, Navigation *nav, const char *src, const char *dest) {
         printf("mv: %s must be closed first\n", src);
         return;
     }
-    if (is_dir && has_open_file_in_dir(nav, entry_dir_cluster(nav, entry))) {
-        printf("mv: close the files opened in %s first\n", src);
-        return;
+    if (is_dir) {
+        char dir_path[sizeof(nav->current_path) + sizeof(src_name) + 1];
+        snprintf(dir_path, sizeof(dir_path), "%s%s%s", nav->current_path,
+                 strcmp(nav->current_path, "/") == 0 ? "" : "/", src_name);
+        size_t length = strlen(dir_path);
+        for (int i = 0; i < nav->open_count; i++) {
+            const char *path = nav->open_files[i].path;
+            size_t j = 0;
+            while (j < length && path[j] &&
+                   toupper((unsigned char)path[j]) == toupper((unsigned char)dir_path[j]))
+                j++;
+            if (j == length && (path[j] == '/' || path[j] == '\0')) {
+                printf("mv: close the files opened in %s first\n", src);
+                return;
+            }
+        }
     }
 
     if (strcmp(dest, ".") == 0) {
