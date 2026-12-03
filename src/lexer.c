@@ -61,7 +61,7 @@ tokenlist *get_tokens(char *input) {
 		bool in_quotes = false;
 
 		while (*p != '\0') {
-			if (*p == '\\' && *(p + 1) != '\0') {
+			if (!in_quotes && *p == '\\' && *(p + 1) != '\0') {
 				p++;
 				buf[len++] = *p++;
 			} else if (*p == '"') {
