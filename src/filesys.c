@@ -48,7 +48,11 @@ int main(int argc, char * argv[]) {
 
         free(input);
         free_tokens(tokens);
+        if (feof(stdin)) {
+            break;
+        }
     }
+    free(navigation.open_files);
     fclose(fp);
     return 0;
 }
@@ -105,7 +109,6 @@ void parse_tokens(tokenlist* tokens) {
         info_cmd(&navigation); 
     }
     else if (strcmp(cmd, "exit") == 0) {
-        free(navigation.open_files);
         exiting = 1;
     }
     else if (strcmp(cmd, "ls") == 0) {
