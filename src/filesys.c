@@ -141,7 +141,7 @@ void parse_tokens(tokenlist* tokens) {
         char *end;
         int offset = strtol(tokens->items[2], &end, 10);
         if (*end != '\0') 
-            printf("lseek: expected numerical value at %s\n", tokens->items[2]);
+            printf("read: expected numerical value at %s\n", tokens->items[2]);
         else 
             read_cmd(fp, &navigation, tokens->items[1], offset);
     }
