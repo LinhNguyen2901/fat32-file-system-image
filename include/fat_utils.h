@@ -79,9 +79,8 @@ uint32_t next_or_extend(FILE *fp, const Navigation *nav, uint32_t cluster);
 /* Marks every cluster in the chain starting at FIRST as free. */
 int free_cluster_chain(FILE *fp, const Navigation *nav, uint32_t first);
 
-/* Finds an unused 32-byte entry in a directory, growing it if it is full. */
 int find_free_entry(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
-                   long *slot_offset);
+                    long *slot_offset, int grow);
 
 /* Marks long-name entries directly before ENTRY_OFFSET as deleted. */
 int erase_long_name(FILE *fp, const Navigation *nav, long entry_offset);

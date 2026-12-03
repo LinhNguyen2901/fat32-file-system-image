@@ -40,7 +40,16 @@ void mkdir_cmd(FILE *fp, Navigation *nav, const char *dirname) {
         return;
     }
 
-    int available = find_free_entry(fp, nav, nav->current_cluster, &entry_offset);
+    int available = find_free_entry(fp, nav, nav->current_cluster,
+                                    &entry_offset, 0);
+    if (available == 0) {
+        if (count_free_clusters(fp, nav, 2) < 2) {
+            printf("mkdir: no free clusters\n");
+            return;
+        }
+        available = find_free_entry(fp, nav, nav->current_cluster,
+                                    &entry_offset, 1);
+    }
     if (available == 0) {
         printf("mkdir: current directory is full\n");
         return;
@@ -124,7 +133,8 @@ void creat_cmd(FILE *fp, Navigation *nav, const char *filename) {
         return;
     }
 
-    int available = find_free_entry(fp, nav, nav->current_cluster, &entry_offset);
+    int available = find_free_entry(fp, nav, nav->current_cluster,
+                                    &entry_offset, 1);
     if (available == 0) {
         printf("creat: current directory is full\n");
         return;

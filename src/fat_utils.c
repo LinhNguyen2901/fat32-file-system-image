@@ -295,7 +295,7 @@ int free_cluster_chain(FILE *fp, const Navigation *nav, uint32_t first) {
 }
 
 int find_free_entry(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
-                   long *slot_offset) {
+                    long *slot_offset, int grow) {
     uint32_t cluster = dir_cluster;
 
     for (uint32_t count = 0; count < nav->data_clusters; count++) {
@@ -315,10 +315,23 @@ int find_free_entry(FILE *fp, const Navigation *nav, uint32_t dir_cluster,
             }
         }
 
-        /* Directory is full: next_or_extend adds a zeroed cluster. */
-        cluster = next_or_extend(fp, nav, cluster);
-        if (cluster == 0) {
-            return 0;
+        if (grow) {
+            cluster = next_or_extend(fp, nav, cluster);
+            if (cluster == 0) {
+                return 0;
+            }
+        } else {
+            uint32_t next = get_fat_entry(fp, nav, cluster);
+            if (next == FAT_READ_ERROR) {
+                return -1;
+            }
+            if (next >= FAT_EOC_MIN) {
+                return 0;
+            }
+            if (!valid_cluster(nav, next)) {
+                return -1;
+            }
+            cluster = next;
         }
     }
     return -1;

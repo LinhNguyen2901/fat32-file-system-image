@@ -194,7 +194,7 @@ static void move_entry(FILE *fp, const Navigation *nav, unsigned char entry[32],
         printf("mv: %s already exists in the target directory\n", src_name);
         return;
     }
-    int available = find_free_entry(fp, nav, target_cluster, &slot_offset);
+    int available = find_free_entry(fp, nav, target_cluster, &slot_offset, 1);
     if (available == 0) {
         printf("mv: current directory is full\n");
         return;
