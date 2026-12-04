@@ -126,6 +126,7 @@ exit
 | Date | Work done |
 | --- | --- |
 | 2026-11-29 | Added shared FAT and cluster-chain helpers; implemented `rm`, `rmdir`, `write`, and `mv`. |
+| 2026-12-04 | Stress tested all commands on the course fat32.img with AddressSanitizer; no memory errors or image corruption found. |
 
 ### Linh Nguyen
 
