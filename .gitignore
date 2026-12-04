@@ -2,3 +2,4 @@ bin/
 obj/
 fat32.img
 test*
+.DS_Store
