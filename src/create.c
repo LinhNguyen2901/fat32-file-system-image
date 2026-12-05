@@ -85,7 +85,8 @@ void mkdir_cmd(FILE *fp, Navigation *nav, const char *dirname) {
     cluster_data[32] = '.';
     cluster_data[33] = '.';
     cluster_data[43] = 0x10;
-    set_entry_cluster(cluster_data + 32, nav->current_cluster);
+    set_entry_cluster(cluster_data + 32,
+                      nav->current_cluster == nav->root_cluster ? 0 : nav->current_cluster);
 
     long cluster_offset = (long)cluster_to_sector(nav, new_cluster) *
                           nav->bytes_per_sector;
